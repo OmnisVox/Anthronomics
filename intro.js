@@ -7,10 +7,8 @@
   const skip=document.getElementById('intro-skip'),step=document.getElementById('intro-step');
   const opener=document.getElementById('watch-intro'),play=document.getElementById('intro-play');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const seen='anthronomics.intro.v1.seen',interval=11000;
+  const interval=11000;
   let index=0,origin=null,point=null,rotating=false,timer=0;
-  const remember=()=>{try{localStorage.setItem(seen,'yes')}catch{}};
-  const previouslySeen=()=>{try{return localStorage.getItem(seen)==='yes'}catch{return false}};
   function syncPlay(){
     play.textContent=rotating?'Pause':'Play';
     play.setAttribute('aria-label',rotating?'Pause carousel':'Play carousel');
@@ -55,7 +53,7 @@
     if(index===frames.length-1)show(0,false);else{syncPlay();schedule();}
   };
   intro.addEventListener('close',()=>{
-    setRotating(false);remember();document.body.classList.remove('anth-intro-open');
+    setRotating(false);document.body.classList.remove('anth-intro-open');
     const landing=origin||document.getElementById('main');
     if(landing){if(!origin)landing.tabIndex=-1;landing.focus({preventScroll:true});}
     if(!origin)window.scrollTo(0,0);
@@ -80,5 +78,5 @@
   reduced.addEventListener('change',e=>{if(e.matches)setRotating(false);});
   if(opener){opener.hidden=false;opener.addEventListener('click',()=>open(opener));}
   const force=new URLSearchParams(location.search).get('intro')==='1';
-  if(force||(!location.hash&&!previouslySeen()))open(null);
+  if(force||!location.hash)open(null);
 })();

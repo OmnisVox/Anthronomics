@@ -34,6 +34,8 @@ with sync_playwright() as p:
         expect(dialog).not_to_be_visible()
         expect(page.get_by_role('heading',name='The economy should serve humanity.')).to_be_visible()
         page.reload(wait_until='domcontentloaded')
+        expect(dialog.get_by_text('Slide 1 of 6')).to_be_visible()
+        dialog.get_by_role('button',name='Skip intro').click()
         expect(dialog).not_to_be_visible()
         page.get_by_role('button',name='Watch the introduction').click()
         dialog.get_by_role('heading',name=expected[0],exact=False).press('ArrowRight')
