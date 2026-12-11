@@ -6,13 +6,32 @@
   const back=document.getElementById('intro-back'),next=document.getElementById('intro-next');
   const skip=document.getElementById('intro-skip'),step=document.getElementById('intro-step');
   const opener=document.getElementById('watch-intro'),play=document.getElementById('intro-play');
+  const motion=document.getElementById('intro-motion');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const interval=11000;
-  let index=0,origin=null,point=null,rotating=false,timer=0;
+  let index=0,origin=null,point=null,rotating=false,timer=0,overrideMotion=false,entrances=[];
   function syncPlay(){
     play.textContent=rotating?'Pause':'Play';
     play.setAttribute('aria-label',rotating?'Pause carousel':'Play carousel');
     step.setAttribute('aria-live',rotating?'off':'polite');
+  }
+  function syncMotion(){
+    motion.hidden=!reduced.matches;
+    motion.textContent=overrideMotion?'Stop text motion':'Animate text';
+    motion.setAttribute('aria-pressed',String(overrideMotion));
+  }
+  function animateText(frame){
+    entrances.forEach(a=>a.cancel());entrances=[];
+    if((reduced.matches&&!overrideMotion)||typeof frame.animate!=='function')return;
+    for(const [el,delay,duration,distance] of [
+      [frame.querySelector('h1'),230,1680,32],
+      [frame.querySelector('.intro-body'),1090,1630,25]
+    ]){
+      entrances.push(el.animate(
+        [{opacity:0,transform:'translateX('+distance+'px)'},{opacity:1,transform:'translateX(0px)'}],
+        {delay,duration,easing:'cubic-bezier(.34,.12,.37,1)',fill:'backwards'}
+      ));
+    }
   }
   function schedule(){
     clearTimeout(timer);
@@ -22,11 +41,9 @@
   function setRotating(value){rotating=value;syncPlay();schedule();}
   function show(i,focus){
     index=Math.max(0,Math.min(frames.length-1,i));
-    for(const [j,f] of frames.entries()){f.hidden=j!==index;f.classList.remove('intro-enter');}
+    for(const [j,f] of frames.entries())f.hidden=j!==index;
     const current=frames[index],title=current.querySelector('h1');
-    // Commit the visible state first so the stagger starts from zero on each slide.
-    void current.offsetWidth;
-    current.classList.add('intro-enter');
+    animateText(current);
     step.textContent='Slide '+(index+1)+' of '+frames.length;
     back.disabled=index===0;
     next.textContent=index===frames.length-1?'Enter Anthronomics':'Next →';
@@ -42,7 +59,7 @@
     intro.showModal();
     document.body.classList.add('anth-intro-open');
     rotating=!reduced.matches;
-    show(0,true);
+    syncMotion();show(0,true);
   }
   function close(){if(intro.open)intro.close();}
   next.onclick=()=>index===frames.length-1?close():show(index+1,true);
@@ -52,7 +69,9 @@
     rotating=true;
     if(index===frames.length-1)show(0,false);else{syncPlay();schedule();}
   };
+  motion.onclick=()=>{overrideMotion=!overrideMotion;syncMotion();animateText(frames[index]);};
   intro.addEventListener('close',()=>{
+    entrances.forEach(a=>a.cancel());entrances=[];
     setRotating(false);document.body.classList.remove('anth-intro-open');
     const landing=origin||document.getElementById('main');
     if(landing){if(!origin)landing.tabIndex=-1;landing.focus({preventScroll:true});}
@@ -75,7 +94,7 @@
     });
   }
   document.addEventListener('visibilitychange',schedule);
-  reduced.addEventListener('change',e=>{if(e.matches)setRotating(false);});
+  reduced.addEventListener('change',e=>{overrideMotion=false;syncMotion();if(e.matches)setRotating(false);if(intro.open)animateText(frames[index]);});
   if(opener){opener.hidden=false;opener.addEventListener('click',()=>open(opener));}
   const force=new URLSearchParams(location.search).get('intro')==='1';
   if(force||!location.hash)open(null);

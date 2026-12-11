@@ -55,9 +55,11 @@ with sync_playwright() as p:
     expect(dialog.get_by_text('Slide 2 of 6')).to_be_visible()
     title=dialog.get_by_role('heading')
     stage=dialog.locator('.intro-frame:not([hidden])')
-    assert title.evaluate('(e)=>getComputedStyle(e).animationName')=='intro-enter'
-    assert stage.locator('.intro-body').evaluate('(e)=>getComputedStyle(e).animationDelay')=='0.56s'
-    assert title.evaluate('(e)=>Number(getComputedStyle(e).opacity)')<1
+    initial=title.evaluate('(e)=>({opacity:Number(getComputedStyle(e).opacity),x:new DOMMatrixReadOnly(getComputedStyle(e).transform).m41})')
+    assert initial['opacity']<.6 and initial['x']>10,initial
+    assert stage.locator('.intro-body').evaluate('(e)=>e.getAnimations()[0].effect.getTiming().delay')==1090
+    page.wait_for_function('()=>{ const e=document.querySelector(".intro-frame:not([hidden]) h1");return Number(getComputedStyle(e).opacity)>.85 && new DOMMatrixReadOnly(getComputedStyle(e).transform).m41 < 8; }',timeout=4500)
+    assert stage.locator('.intro-body').evaluate('(e)=>e.getAnimations().length')==1
     dialog.get_by_role('button',name='Pause carousel').click()
     page.clock.fast_forward(22000)
     expect(dialog.get_by_text('Slide 2 of 6')).to_be_visible()
@@ -69,7 +71,9 @@ with sync_playwright() as p:
     page.goto(base+'/?intro=1')
     expect(page.get_by_role('button',name='Play carousel')).to_be_visible()
     title=page.get_by_role('dialog').get_by_role('heading')
-    assert title.evaluate('(x)=>getComputedStyle(x).animationName')=='none'
+    assert title.evaluate('(x)=>x.getAnimations().length')==0
+    page.get_by_role('button',name='Animate text').click()
+    assert title.evaluate('(x)=>x.getAnimations().length')==1
     page.keyboard.press('Escape')
     expect(page.get_by_role('dialog')).not_to_be_visible()
     page.close()
