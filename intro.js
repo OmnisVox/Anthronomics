@@ -6,7 +6,7 @@
   const back=document.getElementById('intro-back'),next=document.getElementById('intro-next');
   const skip=document.getElementById('intro-skip'),step=document.getElementById('intro-step');
   const opener=document.getElementById('watch-intro'),play=document.getElementById('intro-play');
-  const motion=document.getElementById('intro-motion');
+  const motion=document.getElementById('intro-motion'),shell=intro.querySelector('.intro-shell');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const interval=11000;
   let index=0,origin=null,point=null,rotating=false,timer=0,overrideMotion=false,entrances=[];
@@ -35,8 +35,8 @@
   }
   function schedule(){
     clearTimeout(timer);
-    if(rotating&&intro.open&&!document.hidden&&index<frames.length-1)
-      timer=setTimeout(()=>show(index+1,false),interval);
+    if(rotating&&intro.open&&!document.hidden)
+      timer=setTimeout(()=>index===frames.length-1?close():show(index+1,false),interval);
   }
   function setRotating(value){rotating=value;syncPlay();schedule();}
   function show(i,focus){
@@ -44,10 +44,11 @@
     for(const [j,f] of frames.entries())f.hidden=j!==index;
     const current=frames[index],title=current.querySelector('h1');
     animateText(current);
+    const art=current.querySelector('img');
+    shell.style.setProperty('--intro-scene','url("'+art.src+'")');
     step.textContent='Slide '+(index+1)+' of '+frames.length;
     back.disabled=index===0;
-    next.textContent=index===frames.length-1?'Enter Anthronomics':'Next →';
-    if(index===frames.length-1)rotating=false;
+    next.hidden=index===frames.length-1;
     if(focus)title.focus({preventScroll:true});
     const following=frames[index+1]?.querySelector('img');
     if(following)following.loading='eager';
@@ -62,12 +63,11 @@
     syncMotion();show(0,true);
   }
   function close(){if(intro.open)intro.close();}
-  next.onclick=()=>index===frames.length-1?close():show(index+1,true);
+  next.onclick=()=>show(index+1,true);
   back.onclick=()=>show(index-1,true);skip.onclick=close;
   play.onclick=()=>{
     if(rotating){setRotating(false);return;}
-    rotating=true;
-    if(index===frames.length-1)show(0,false);else{syncPlay();schedule();}
+    setRotating(true);
   };
   motion.onclick=()=>{overrideMotion=!overrideMotion;syncMotion();animateText(frames[index]);};
   intro.addEventListener('close',()=>{

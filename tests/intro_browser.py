@@ -16,10 +16,14 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--no-sandbox'],proxy={'server':proxy} if proxy else None)
     for viewport in ({'width':390,'height':740},{'width':1360,'height':820},{'width':320,'height':568}):
         page=browser.new_page(viewport=viewport,ignore_https_errors=bool(proxy))
+        page.clock.install()
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(base+'/',wait_until='domcontentloaded')
         dialog=page.get_by_role('dialog')
         expect(dialog).to_be_visible()
+        geometry=dialog.bounding_box()
+        assert geometry['x']==0 and geometry['y']==0 and geometry['width']==viewport['width'] and geometry['height']==viewport['height'],geometry
+        assert dialog.locator('.intro-shell').evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage.includes('01.webp')")
         dialog.get_by_role('button',name='Pause carousel').click()
         for i,txt in enumerate(expected,1):
             expect(dialog.get_by_role('heading',name=txt,exact=False)).to_be_visible()
@@ -30,7 +34,9 @@ with sync_playwright() as p:
             assert img.evaluate('(img)=>img.naturalWidth')>0
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             if i<6:dialog.get_by_role('button',name='Next').click()
-        dialog.get_by_role('button',name='Enter Anthronomics').click()
+        expect(dialog.get_by_role('button',name='Enter Anthronomics')).to_have_count(0)
+        dialog.get_by_role('button',name='Play carousel').click()
+        page.clock.fast_forward(11050)
         expect(dialog).not_to_be_visible()
         expect(page.get_by_role('heading',name='The economy should serve humanity.')).to_be_visible()
         page.reload(wait_until='domcontentloaded')
@@ -80,4 +86,4 @@ with sync_playwright() as p:
     page=browser.new_page(ignore_https_errors=bool(proxy))
     page.goto(base+'/#research')
     expect(page.get_by_role('dialog')).not_to_be_visible()
-print('Verified all six slides, all Skip controls, timed advance, staggered entry, pause and resume, phone and desktop, keyboard and reduced motion.')
+print('Verified all six slides, all Skip controls, full viewport, automatic finish, timed advance, staggered entry, pause and resume, phone and desktop, keyboard and reduced motion.')
