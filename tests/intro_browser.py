@@ -24,6 +24,7 @@ with sync_playwright() as p:
         geometry=dialog.bounding_box()
         assert geometry['x']==0 and geometry['y']==0 and geometry['width']==viewport['width'] and geometry['height']==viewport['height'],geometry
         assert dialog.locator('.intro-shell').evaluate("(e)=>getComputedStyle(e,'::before').backgroundImage.includes('01.webp')")
+        assert dialog.locator('.intro-frame:not([hidden]) .intro-caption').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(4, 11, 17, 0.5)'
         dialog.get_by_role('button',name='Pause carousel').click()
         for i,txt in enumerate(expected,1):
             expect(dialog.get_by_role('heading',name=txt,exact=False)).to_be_visible()

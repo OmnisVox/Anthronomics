@@ -36,14 +36,14 @@ body.anth-intro-open{overflow:hidden}
 #anth-intro .intro-shell::before,#anth-intro .intro-shell::after{content:"";position:fixed;inset:0;z-index:-3;pointer-events:none}
 #anth-intro .intro-shell::before{background:#112233 var(--intro-scene,none) center/cover no-repeat}
 #anth-intro .intro-shell::after{z-index:-2;background:linear-gradient(180deg,#08131db3,#08131d18 27%,#08131d1f 49%,#08131def)}
-#anth-intro .intro-top,#anth-intro .intro-controls{padding:12px clamp(12px,4vw,64px);position:relative;z-index:1;min-height:52px;margin:0}
-#anth-intro .intro-top{padding-top:max(12px,env(safe-area-inset-top))}
-#anth-intro .intro-controls{margin-top:auto;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#anth-intro .intro-top,#anth-intro .intro-controls{padding:7px clamp(12px,4vw,64px);position:relative;z-index:1;min-height:48px;margin:0}
+#anth-intro .intro-top{padding-top:max(7px,env(safe-area-inset-top))}
+#anth-intro .intro-controls{margin-top:auto;padding-bottom:max(7px,env(safe-area-inset-bottom))}
 #anth-intro .intro-frame:not([hidden]){flex:1;display:flex}
 #anth-intro .intro-stage{flex:1;width:100%;min-height:0;border:0;border-radius:0;background:transparent}
 #anth-intro .intro-stage::after{display:none}
 #anth-intro .intro-art{opacity:0}
-#anth-intro .intro-caption{margin:clamp(14px,4vw,56px);margin-bottom:8px;background:#081421e8}
+#anth-intro .intro-caption{margin:clamp(14px,4vw,56px);margin-bottom:8px;background:rgb(4 11 17 / 50%)}
 #anth-intro #intro-next[hidden]{display:block;visibility:hidden}
 @media(max-width:660px){
   #anth-intro .intro-frame:not([hidden]){align-items:center}
@@ -51,10 +51,12 @@ body.anth-intro-open{overflow:hidden}
   #anth-intro .intro-art{opacity:1;object-fit:contain;aspect-ratio:var(--intro-ratio,2.33);width:100%;height:auto;max-height:40vh}
   #anth-intro .intro-art{pointer-events:none}
   #anth-intro .intro-shell::after{background:linear-gradient(180deg,#08131dcc,#08131d80 35%,#08131de6)}
-  #anth-intro .intro-caption{margin:-18px 12px 4px;background:#081421f7}
+  #anth-intro .intro-caption{margin:-18px 12px 4px;background:rgb(4 11 17 / 50%)}
 }
 @media(max-height:430px) and (orientation:landscape){
   #anth-intro h1{font-size:clamp(25px,5.8vh,36px)}#anth-intro .intro-body{font-size:16px}
   #anth-intro .intro-caption{padding:12px;margin:4px 16px}
   #anth-intro .intro-top,#anth-intro .intro-controls{padding-top:5px;padding-bottom:5px}
 }
+
+#anth-intro .intro-caption h1,#anth-intro .intro-caption .intro-body{text-shadow:0 2px 3px #050a10,0 0 9px #050a10b3}
