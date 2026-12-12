@@ -40,7 +40,7 @@ Anthronomics; DMK; Lumen; spectral optimization; PMU coherence; hardware safegua
 
 ## Revision ledger
 
-- **v0.1.0, 2026-12-11:** Initial CLI, SQLite model, DOI normalization, OpenAlex/Semantic Scholar adapters, CSV SHA-256 exports, tests, public portal. External calls unverified.
+- **v0.1.0, 2026-12-11:** Initial CLI, SQLite model, DOI normalization, OpenAlex/Semantic Scholar adapters, CSV SHA-256 exports, four offline regression tests, CI workflow, public portal. External calls and hosting remain unverified.
 - **Next:** live provider contract tests, review queue, safer API credential handling, publication approval, searchable approved data, per-project taxonomy, CI automation.
 
 Source: [OmnisVox/Anthronomics](https://github.com/OmnisVox/Anthronomics).
