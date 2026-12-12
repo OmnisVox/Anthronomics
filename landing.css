@@ -3,3 +3,5 @@
 .approved-wordmark{width:clamp(178px,19vw,246px);max-width:100%}
 .approved-emblem{width:min(74%,315px);max-height:75%}
 @media(max-width:620px){.approved-wordmark{width:clamp(158px,45vw,223px)}.approved-emblem{width:min(66%,262px)}}
+
+.approved-emblem{mix-blend-mode:normal}
