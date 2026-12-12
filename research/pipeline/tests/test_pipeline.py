@@ -25,5 +25,26 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(len(manifest["papers.csv"]),64)
                 self.assertTrue((Path(temp)/"exports"/"MANIFEST.sha256.json").is_file())
 
+
+    def test_claim_provenance_and_failed_experiment(self):
+        from types import SimpleNamespace
+        from omnis_research.__main__ import record_claim, record_experiment
+        with tempfile.TemporaryDirectory() as temp:
+            with connect(Path(temp)/"ledger.sqlite3") as db:
+                paper={"doi":"10.5555/ledger","title":"Ledger fixture","year":2026,"authors":[]}
+                store_paper(db,paper,"fixture","fixture")
+                key="doi:10.5555/ledger"
+                record_claim(db,SimpleNamespace(paper_key=key,claim="Reported improvement",
+                    metric="accuracy",value="0.8",baseline="baseline-a",
+                    type="reported",status="unreviewed",notes="Not reproduced"))
+                record_experiment(db,SimpleNamespace(id="EXP-FAIL-001",project="DMK",paper_key=key,
+                    hypothesis="Method improves baseline",dataset="synthetic",
+                    baseline="baseline-a",metric="accuracy",result="No improvement",
+                    outcome="fail",commit="deadbeef",environment="Python 3.12",
+                    artifact=None,notes="Retained negative result"))
+                self.assertEqual(db.execute("SELECT evidence_type,verification_status FROM claims").fetchone(),
+                    ("reported","unreviewed"))
+                self.assertEqual(db.execute("SELECT outcome FROM experiments").fetchone()[0],"fail")
+
 if __name__=="__main__":
     unittest.main()
