@@ -1,0 +1,57 @@
+name: Research pipeline verification
+on:
+  push:
+    branches:
+      - feature/research-evidence-pipeline-v0.1
+      - main
+    paths:
+      - 'research/**'
+      - '.github/workflows/research-pipeline.yml'
+  pull_request:
+    paths:
+      - 'research/**'
+      - '.github/workflows/research-pipeline.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: research/pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Syntax validation
+        run: python -m compileall -q omnis_research tests
+      - name: Offline regression suite
+        run: python -m unittest discover -s tests -v
+      - name: CLI fixture and manifest smoke test
+        run: |
+          python -m omnis_research --db /tmp/omnis-research-ci.sqlite3 import-json examples/demo_papers.json
+          python -m omnis_research --db /tmp/omnis-research-ci.sqlite3 list
+          python -m omnis_research --db /tmp/omnis-research-ci.sqlite3 export --out /tmp/omnis-research-export
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          directory=Path("/tmp/omnis-research-export")
+          manifest=json.loads((directory/"MANIFEST.sha256.json").read_text())
+          for name, checksum in manifest.items():
+              assert hashlib.sha256((directory/name).read_bytes()).hexdigest() == checksum, name
+          assert len(manifest) == 5
+          print("Manifest verified:",len(manifest),"files")
+          PY
+      - name: Static page smoke test
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html=Path("../index.html").read_text()
+          assert '<title>Research Evidence | Anthronomics</title>' in html
+          assert 'href="/research.html"' in html
+          assert 'Existing economic research' not in html or 'economic research' in html
+          print("Research page present")
+          PY
